@@ -1,9 +1,7 @@
-﻿using assembly 'C:\Projects\PowerShell\FlexCel.dll'
+﻿using assembly FlexCel
 using namespace FlexCel.Report
-
-$templateFile = "$PSScriptRoot\Labels.xlsx"
-$resultFile = "$PSScriptRoot\Result.xlsx"
-
+Set-Location $PSScriptRoot
+. ..\common.ps1
 
 $dt = [System.Data.DataTable]::new()
 [void] $dt.Columns.Add('Row', [int])
@@ -16,16 +14,7 @@ $dt = [System.Data.DataTable]::new()
 [void] $dt.Rows.Add(2, 'Ценник 4', 100.10)
 [void] $dt.Rows.Add(2, 'Ценник 5', 300)
 
-$fReport = [FlexCelReport]::new()
+$fReport = [FlexCelReport]::new($true)
 $fReport.AddTable('Data', $dt)
 
-
-if (Test-Path $resultFile) {
-  Remove-Item $resultFile
-}
-
-$fReport.Run($templateFile, $resultFile)
-
-if (Test-Path $resultFile) {
-  Invoke-Item $resultFile
-}
+RunReport $fReport "$PSScriptRoot\Labels.xlsx"
