@@ -2,13 +2,11 @@
 using namespace FlexCel.Core
 using namespace FlexCel.XlsAdapter
 
-function GetExcelDate {
-  param ([int] $row, [int] $col)
+function GetExcelDate { param ([int] $row, [int] $col)
   return [FlxDateTime]::FromOADate($xls.GetCellValue($row, 2), $false)
 }
 
-function Get-Row { 
-  param ($row)
+function Get-Row { param ($row)
   return $xls.GetCellValue($row, 1),
          (GetExcelDate $row 2).ToString('yyyyMMdd'),
          $xls.GetCellValue($row, 3)

@@ -1,30 +1,20 @@
-﻿using assembly 'C:\Distribs\TMS\TMS FlexCel 6.18.5.0 for .NET\FlexCel.dll'
+﻿using assembly FlexCel
 using namespace FlexCel.Report
+Set-Location $PSScriptRoot
+. ..\common.ps1
 
-$templateFile = 'C:\Projects\Images.xlsx'
-$resultFile = 'C:\Projects\ImgResult.xlsx'
-
-
-$dt = [System.Data.DataTable]::new()
+$dt = [System.Data.DataTable]::new($true)
 [void] $dt.Columns.Add('Row', [int])
 [void] $dt.Columns.Add('Pic', [byte[]])
+[void] $dt.Columns.Add('IsPicEmpty', [bool], 'Pic is null')
 
-# [void] $dt.Rows.Add(1, [System.IO.File]::ReadAllBytes('C:\Projects\img1.jpg')  )
-[void] $dt.Rows.Add(1, $null  )
-[void] $dt.Rows.Add(2, [System.IO.File]::ReadAllBytes('C:\Projects\img2.jpg')  )
+[void] $dt.Rows.Add(1, [System.IO.File]::ReadAllBytes("$PSScriptRoot\img1.jpg"))
+[void] $dt.Rows.Add(2, $null  )
+[void] $dt.Rows.Add(3, [System.IO.File]::ReadAllBytes("$PSScriptRoot\img2.jpg"))
 
 $fReport = [FlexCelReport]::new()
-$FileData = [System.IO.File]::ReadAllBytes('C:\Projects\img3.jpg')
+$FileData = [System.IO.File]::ReadAllBytes("$PSScriptRoot\img3.jpg")
 $fReport.SetValue('Pic', $FileData)
 $fReport.AddTable('Data', $dt)
 
-
-if (Test-Path $resultFile) {
-  Remove-Item $resultFile
-}
-
-$fReport.Run($templateFile, $resultFile)
-
-if (Test-Path $resultFile) {
-  Invoke-Item $resultFile
-}
+RunReport $fReport "$PSScriptRoot\Images.xlsx"
