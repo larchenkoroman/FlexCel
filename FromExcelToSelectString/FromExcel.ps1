@@ -14,45 +14,19 @@ function SetRowValues { param ([XlsFile] $xl, [int] $row, [Object[]] $fields)
   }
 }
 
-function FirstRow { param ([Object[]] $fields)
+function GetRow { param ([Object[]] $fields, [bool] $IsFirst)
   $str = 'select '
+  $cnt = 1
   foreach($fld in $fields) {
-    if($fld.'type' -eq 'date') {
-      $val = ($fld.'value').ToString('yyyyMMdd')
-      $name = $fld.'name'
-      $str += "'$val' as $name,"
-    } 
-    elseif ($fld.'type' -eq 'number') {
-      $val = ($fld.'value')
-      $name = $fld.'name'
-      $str += "$val as $name,"
-    }
-    elseif ($fld.'type' -eq 'str') {
-      $val = ($fld.'value')
-      $name = $fld.'name'
-      $str += "N'$val' as $name,"
-    }
+    $str += switch ($fld.'type') {
+              'date'   { "'{0}'"  -f ($fld.'value').ToString('yyyyMMdd'); break }
+              'number' { "{0}"    -f $fld.'value'; break }
+              'str'    { "N'{0}'" -f $fld.'value'; break }
+            }
+    if($IsFirst)                  { $str += " as {0}" -f $fld.'name' }
+    if($cnt++ -lt $fields.Length) { $str += ',' }
   }
-  return $str.SubString(0, $str.Length -1) + $EL
-}
-
-function NextRow { param ([Object[]] $fields)
-  $str = 'union all select '
-  foreach($fld in $fields) {
-    if($fld.'type' -eq 'date') {
-      $val = ($fld.'value').ToString('yyyyMMdd')
-      $str += "'$val',"
-    } 
-    elseif ($fld.'type' -eq 'number') {
-      $val = ($fld.'value')
-      $str += "$val,"
-    }
-    elseif ($fld.'type' -eq 'str') {
-      $val = ($fld.'value')
-      $str += "N'$val',"
-    }
-  }
-  return $str.SubString(0, $str.Length -1) + $EL
+  return $str + $EL
 }
 
 $xls = [XlsFile]::new(1, [TExcelFileFormat]::v2016, $false);
@@ -73,10 +47,10 @@ $fields = $InParams.'fields'
 $startRow = $InParams.'start_row'
 
 SetRowValues $xls $startRow $fields
-$sql = FirstRow $fields
-foreach ($row in ($startRow + 1) .. $xls.RowCount) {
+$sql = GetRow $fields $true
+foreach ($row in ($startRow + 1)..$xls.RowCount) {
   SetRowValues $xls $row $fields
-  $sql += (NextRow $fields)
+  $sql += (GetRow $fields $false)
 }
 
 $sql
