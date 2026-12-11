@@ -1,15 +1,20 @@
 ﻿using assembly FlexCel
 using namespace FlexCel.Core
 using namespace FlexCel.XlsAdapter
-$EL = [Environment]::NewLine
 
 function SetRowValues { param ([XlsFile] $xl, [int] $row, [Object[]] $fields)
   foreach($fld in $fields) {
-    if($fld.'type' -eq 'date') {
-      $fld.'value' = [FlxDateTime]::FromOADate($xl.GetCellValue($row, $fld.'col'), $false)
+    $value = $xl.GetCellValue($row, $fld.'col')
+    $type = $value.GetType().Name
+   
+   if($fld.'type' -eq 'date' -and $type -eq 'String') {
+      $fld.'value' = [DateTime]::Parse($value) #[DateTime]::ParseExact($value, 'dd.MM.yyyy', $null)
+    }
+    elseif($fld.'type' -eq 'date' -and $type -eq 'Double') {
+      $fld.'value' = [FlxDateTime]::FromOADate($value, $false)
     }
     else {
-      $fld.'value' = $xl.GetCellValue($row, $fld.'col')
+      $fld.'value' = $value
     }
   }
 }
@@ -21,12 +26,16 @@ function GetRow { param ([Object[]] $fields, [bool] $IsFirst)
     $str += switch ($fld.'type') {
               'date'   { "'{0}'"  -f ($fld.'value').ToString('yyyyMMdd'); break }
               'number' { "{0}"    -f $fld.'value'; break }
-              'str'    { "N'{0}'" -f $fld.'value'; break }
+              'str'    { "N'{0}'" -f $fld.'value' }
             }
-    if($IsFirst)                  { $str += " as {0}" -f $fld.'name' }
-    if($cnt++ -lt $fields.Length) { $str += ',' }
+    if($IsFirst) { 
+      $str += ' as ' + $fld.'name'
+    }
+    if($cnt++ -lt $fields.Length) {
+      $str += ','
+    }
   }
-  return $str + $EL
+  return $str + "`n"
 }
 
 $xls = [XlsFile]::new(1, [TExcelFileFormat]::v2016, $false);
