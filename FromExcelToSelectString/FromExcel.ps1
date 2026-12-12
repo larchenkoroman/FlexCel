@@ -5,21 +5,15 @@ using namespace FlexCel.XlsAdapter
 function SetRowValues { param ([XlsFile] $xl, [int] $row, [Object[]] $fields)
   foreach($fld in $fields) {
     $value = $xl.GetCellValue($row, $fld.'col')
-    $type = $value.GetType().Name
+    $valtype = $value.GetType().Name
    
-   if($fld.'type' -eq 'date' -and $type -eq 'String') {
-      $fld.'value' = [DateTime]::Parse($value) #[DateTime]::ParseExact($value, 'dd.MM.yyyy', $null)
-    }
-    elseif($fld.'type' -eq 'date' -and $type -eq 'Double') {
-      $fld.'value' = [FlxDateTime]::FromOADate($value, $false)
-    }
-    else {
-      $fld.'value' = $value
-    }
+    if     ($fld.'type' -ne 'date') { $fld.'value' = $value }
+    elseif ($valtype -eq 'Double')  { $fld.'value' = [FlxDateTime]::FromOADate($value, $false) }
+    elseif ($valtype -eq 'String')  { $fld.'value' = [DateTime]::Parse($value) }
   }
 }
 
-function GetRow { param ([Object[]] $fields, [bool] $IsFirst)
+function GetRow { param ([Object[]] $fields, [bool] $IsWithAliases)
   $str = 'select '
   $cnt = 1
   foreach($fld in $fields) {
@@ -28,39 +22,28 @@ function GetRow { param ([Object[]] $fields, [bool] $IsFirst)
               'number' { "{0}"    -f $fld.'value'; break }
               'str'    { "N'{0}'" -f $fld.'value' }
             }
-    if($IsFirst) { 
-      $str += ' as ' + $fld.'name'
-    }
-    if($cnt++ -lt $fields.Length) {
-      $str += ','
-    }
+    if($IsWithAliases) { $str += ' as ' + $fld.'name' }
+    if($cnt++ -lt $fields.Length) { $str += ',' }
   }
-  return $str + "`n"
+  return $str
 }
 
-$xls = [XlsFile]::new(1, [TExcelFileFormat]::v2016, $false);
-$xls.Open("$PSScriptRoot\test.xlsx")
+$flds = @(
+  @{name = 'ID';   col = 1; value = $null; type = 'number'},
+  @{name = 'Date'; col = 2; value = $null; type = 'date'},
+  @{name = 'Text'; col = 3; value = $null; type = 'str'}
+)
+$startRow = 2
+$file = 'test.xlsx'
+$xls = [XlsFile]::new();
+$xls.Open("$PSScriptRoot\$file")
+$sb = [System.Text.StringBuilder]::new()
 
-$JsonParams = @'
-{
-  "fields": [
-    {"name": "ID",   "col": 1, "value": "", "type": "number"},
-    {"name": "Date", "col": 2, "value": "", "type": "date"},
-    {"name": "Text", "col": 3, "value": "", "type": "str"}
-  ],
-  "start_row": 2
-}
-'@
-$InParams = $JsonParams | ConvertFrom-Json
-$fields = $InParams.'fields'
-$startRow = $InParams.'start_row'
-
-SetRowValues $xls $startRow $fields
-$sql = GetRow $fields $true
+SetRowValues $xls $startRow $flds
+[void] $sb.AppendLine((GetRow $flds $true))
 foreach ($row in ($startRow + 1)..$xls.RowCount) {
-  SetRowValues $xls $row $fields
-  $sql += (GetRow $fields $false)
+  SetRowValues $xls $row $flds
+  [void] $sb.AppendLine((GetRow $flds $false))
 }
-
+($sql = $sb.ToString()) | Set-Clipboard
 $sql
-$sql | Set-Clipboard
