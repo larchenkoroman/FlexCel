@@ -4,11 +4,10 @@ using namespace FlexCel.XlsAdapter
 
 function SetRowValues { param ([XlsFile] $xl, [int] $row, [Object[]] $fields)
   foreach($fld in $fields) {
-    $value = $xl.GetCellValue($row, $fld.'col')
-    $valtype = $value.GetType().Name
-    if     ($fld.type -ne 'date')  { $fld.value = $value }
-    elseif ($valtype -eq 'Double') { $fld.value = [FlxDateTime]::FromOADate($value, $false) }
-    elseif ($valtype -eq 'String') { $fld.value = [DateTime]::Parse($value) }
+    $value = $xl.GetCellValue($row, $fld.col)
+    if     ($fld.type -ne 'date') { $fld.value = $value }
+    elseif ($value -is [Double])  { $fld.value = [FlxDateTime]::FromOADate($value, $false) }
+    elseif ($value -is [String])  { $fld.value = [DateTime]::Parse($value) }
   }
 }
 
@@ -27,14 +26,13 @@ function GetRow { param ([Object[]] $fields, [switch] [bool] $WithAliases)
   return $str
 }
 
-$filename = 'test.xlsx'
-$startRow = 2
 $flds = @{name = 'ID';   col = 1; value = $null; type = 'number'},
         @{name = 'Date'; col = 2; value = $null; type = 'date'},
         @{name = 'Text'; col = 3; value = $null; type = 'str'}
 
 $xls = [XlsFile]::new();
-$xls.Open("$PSScriptRoot\$filename")
+$xls.Open("$PSScriptRoot\test.xlsx")
+$startRow = 2
 $sb = [System.Text.StringBuilder]::new()
 
 SetRowValues $xls $startRow $flds
