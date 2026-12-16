@@ -2,7 +2,7 @@
 using namespace FlexCel.Core
 using namespace FlexCel.XlsAdapter
 
-function GetDataRow { param ([int] $row)
+function AddDataRow { param ([int] $row)
   [System.Data.DataRow] $dr = $dt.NewRow();
   foreach($fld in $fields) {
     $value = $xls.GetCellValue($row, $fld.col)
@@ -19,7 +19,6 @@ $fields = @{name = 'ID';   col = 1; type = 'number'; dbtype = [int]},
           @{name = 'Date'; col = 2; type = 'date';   dbtype = [DateTime]},
           @{name = 'Text'; col = 3; type = 'str';    dbtype = [string]}
 
-
 $xls = [XlsFile]::new();
 $xls.Open("$PSScriptRoot\$file")
 $dt = [System.Data.DataTable]::new()
@@ -27,9 +26,8 @@ $dt = [System.Data.DataTable]::new()
 foreach($fld in $fields) { 
   [void] $dt.Columns.Add($fld.name, $fld.dbtype)
 }
-
 foreach ($row in $startRow..$xls.RowCount) {
-  GetDataRow $row
+  AddDataRow $row
 }
 
 $dt.Rows[882]['ID']
