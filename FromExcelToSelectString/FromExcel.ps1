@@ -16,9 +16,9 @@ function GetRow { param ([Object[]] $fields, [switch] [bool] $WithAliases)
   $cnt = 1
   foreach($fld in $fields) {
     $str += switch ($fld.type) {
-              'date'   { "'{0:yyyyMMdd}'" -f $fld.value; break }
-              'number' { "{0}"            -f $fld.value; break }
-              'str'    { "N'{0}'"         -f $fld.value }
+              'date'   { "cast('{0:yyyyMMdd}' as datetime)" -f $fld.value; break }
+              'number' { "{0}"                              -f $fld.value; break }
+              'str'    { "N'{0}'"                           -f $fld.value }
             }
     if($WithAliases) { $str += ' as ' + $fld.name }
     if($cnt++ -lt $fields.Length) { $str += ',' }
