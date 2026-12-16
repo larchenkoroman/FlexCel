@@ -15,9 +15,9 @@ function GetDataRow { param ([int] $row)
 
 $file = 'test.xlsx'
 $startRow = 2
-$fields = @{name = 'ID';   col = 1; value = $null; type = 'number'; dbtype = [int]},
-          @{name = 'Date'; col = 2; value = $null; type = 'date';   dbtype = [DateTime]},
-          @{name = 'Text'; col = 3; value = $null; type = 'str';    dbtype = [string]}
+$fields = @{name = 'ID';   col = 1; type = 'number'; dbtype = [int]},
+          @{name = 'Date'; col = 2; type = 'date';   dbtype = [DateTime]},
+          @{name = 'Text'; col = 3; type = 'str';    dbtype = [string]}
 
 
 $xls = [XlsFile]::new();
