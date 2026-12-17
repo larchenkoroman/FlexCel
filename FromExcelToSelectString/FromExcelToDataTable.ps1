@@ -26,6 +26,7 @@ $dt = [System.Data.DataTable]::new()
 foreach($fld in $fields) { 
   [void] $dt.Columns.Add($fld.name, $fld.dbtype)
 }
+
 foreach ($row in $startRow..$xls.RowCount) {
   AddDataRow $row
 }
@@ -33,3 +34,11 @@ foreach ($row in $startRow..$xls.RowCount) {
 $dt.Rows[882]['ID']
 $dt.Rows[882]['Date']
 $dt.Rows[882]['Text']
+
+# $bulk = [SqlBulkCopy]::new($connString, [SqlBulkCopyOptions]::TableLock)
+# $bulk.DestinationTableName = '...'
+# $bulk.BatchSize = 10000
+# bulk.ColumnMappings.Add("Sku", "Sku");#необязательно
+
+# $bulk.WriteToServer($dt)
+# $bulk.Dispose()

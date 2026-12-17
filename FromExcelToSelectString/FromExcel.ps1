@@ -33,7 +33,7 @@ $flds = @{name = 'ID';   col = 1; value = $null; type = 'number'},
 $xls = [XlsFile]::new();
 $xls.Open("$PSScriptRoot\test.xlsx")
 $startRow = 2
-$sb = [System.Text.StringBuilder]::new()
+$sb = [System.Text.StringBuilder]::new(50000)
 
 SetRowValues $xls $startRow $flds
 [void] $sb.AppendLine((GetRow $flds -WithAliases))
