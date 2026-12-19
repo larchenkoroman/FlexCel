@@ -2,7 +2,7 @@
 using namespace FlexCel.Report
 using namespace System.Data
 using namespace System.Data.SqlClient
-Set-Location $PSScriptRoot
+cd $PSScriptRoot
 . ..\common.ps1
 
 $JsonParams = @'
@@ -11,17 +11,17 @@ $JsonParams = @'
     {
       "query": "select *
                   from (values
-                     (N'Иванов', 10, cast(1 as bit))
-                    ,(N'Петров', 20, 1)
-                    ,(N'Сидоров', 15, 0)
+                     ('Иванов', 10, cast(1 as bit))
+                    ,('Петров', 20, 1)
+                    ,('Сидоров', 15, 0)
                   ) as t(Name, OrderSum, IsVip)
 
-               select N'второй набор данных в том же запросе' as title
+               select 'второй набор данных в том же запросе' as title
               ",
       "names": ["Customer", "Second"]
     },
     {
-      "query": "select N'третий набор данных в отдельном запросе' as Title",
+      "query": "select 'третий набор данных в отдельном запросе' as Title",
       "names": ["Third"]
     }
   ],

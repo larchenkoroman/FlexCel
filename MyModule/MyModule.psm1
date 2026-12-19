@@ -9,25 +9,36 @@ function GetConnectionStrings {
 }
 #########################################
 function TextToDfm {
-  $s = Read-Host -Prompt 'Введите текст'
-  $s = $s -replace '[^а-яА-ЯёЁ]+', "'`$0'"
+  $SQ = '#' + [int][char]"'"
   [regex]$rx = '[а-яА-ЯёЁ]'
-  $res = $rx.Replace($s, {
-    param($match) 
-    return '#' + [int][char] $match.Value
-  })
-  $res | Set-Clipboard
-  Write-Host "$res`ncopied to clipboard"
+
+  $s = Read-Host -Prompt 'Введите текст'
+  $s = $s -replace "'", [char]0
+  $s = $s -replace "[^а-яА-ЯёЁ\0]+", "'`$0'"
+  [Object[]] $arr = [char[]] $s
+  
+  foreach($i in 0..($arr.Length - 1)) {
+    if($rx.IsMatch($arr[$i])) {
+      $arr[$i] = '#' + [int][char] $arr[$i]
+    }
+    elseif($arr[$i] -eq [char]0) {
+      $arr[$i] = $SQ
+    }
+  }
+  ($res = $arr -join '') | Set-Clipboard
+  return $res
 }
 #########################################
 function DfmToText {
   $s = Read-Host -Prompt 'Введите текст'
-  [regex]$rx = '#\d*'
+  $s = $s -replace "'([^'а-яА-ЯёЁ]+)'", "`$1"
+
+  [regex]$rx = '#\d{1,4}'
   $res = $rx.Replace($s, {
     param($match) 
-    return [char][int] $match.Value.Replace('#', '')
+    return [char][int] $match.Value.Substring(1)
   })
-  $res.Replace("'", '')
+  return $res
 }
 ######################################
 function FileToHexString { param ($fileName)

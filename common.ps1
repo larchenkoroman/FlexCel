@@ -1,5 +1,5 @@
 ﻿$ResultFile = 'C:\Projects\PowerShell\Result.xlsx'
-$SqlLocalDB = 'Server=(localdb)\MSSQLLocalDB;Database=master;Integrated Security=true;TrustServerCertificate=true;'
+$SqlLocalDB = 'Server=(localdb)\MSSQLLocalDB;Database=TestDB2;Integrated Security=true;'
 
 
 function RunReport {
