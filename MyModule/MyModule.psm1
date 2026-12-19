@@ -1,13 +1,6 @@
 ﻿using namespace System.Collections.Generic
 
 #########################################
-function GetConnectionStrings {
-  return @{
-           SqlServerTest = 'Server=192.168.2.42;Database=AutoSales;User Id=larchenko_ri;Password=123;Encrypt=False;'
-           SqlCmdTest = '-S 192.168.2.42 -d AutoSales -U larchenko_ri -P 123'
-          }  
-}
-#########################################
 function TextToDfm {
   $SQ = '#' + [int][char]"'"
   [regex]$rx = '[а-яА-ЯёЁ]'
