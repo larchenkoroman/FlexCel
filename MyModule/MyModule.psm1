@@ -1,11 +1,12 @@
 ﻿using namespace System.Collections.Generic
+using namespace System.IO
 
 #########################################
 function TextToDfm { param ([string] $s)
   $SQ = '#' + [int][char]"'"
   if(-not $s) { $s = Read-Host -Prompt 'Введите текст' }
 
-  $s = $s -replace "'", [char]0
+  $s = $s.Replace("'", [char]0)
   $s = $s -replace "[^а-яА-ЯёЁ\0\n\r\t]+", "'`$0'"
 
   [regex]$rx = '[а-яА-ЯёЁ\n\r\t]'
@@ -76,11 +77,11 @@ function MakeVersion {
   $filesStr = [string] ([string[]] $files).foreach({"""$sourcePath\$_"""})
   cmd /c "$rarPath a -ep ""$tempArchiveFile"" $filesStr"
 
-  if (Test-Path $tempArchiveFile) {
+  if ([File]::Exists($tempArchiveFile)) {
     New-Item -ItemType Directory -Force -Path $destPath | Out-Null
-    Remove-Item -Path "$destPath\*.*"    
+    Remove-Item -Path "$destPath\*.*"
     Write-Host "`nMove file to $destPath"
-    Move-Item $tempArchiveFile $destArchiveFile
+    [void][File]::Move($tempArchiveFile, $destArchiveFile)
     Write-Host 'done'
   }  
 }
