@@ -6,7 +6,7 @@ function TextToDfm { param ([string] $s)
   if(-not $s) { $s = Read-Host -Prompt 'Введите текст' }
 
   $s = $s -replace "'", [char]0
-  $s = $s -replace "[^а-яА-ЯёЁ\0\n\r]+", "'`$0'"
+  $s = $s -replace "[^а-яА-ЯёЁ\0\n\r\t]+", "'`$0'"
 
   [regex]$rx = '[а-яА-ЯёЁ\n\r\t]'
   $res = -join @(foreach($c in [char[]] $s) {
