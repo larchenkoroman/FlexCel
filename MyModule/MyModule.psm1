@@ -1,38 +1,34 @@
 ﻿using namespace System.Collections.Generic
 
 #########################################
-function TextToDfm {
+function TextToDfm { param ([string] $s)
   $SQ = '#' + [int][char]"'"
+  if(-not $s) { $s = Read-Host -Prompt 'Введите текст' }
 
-  $s = Read-Host -Prompt 'Введите текст'
   $s = $s -replace "'", [char]0
-  $s = $s -replace "[^а-яА-ЯёЁ\0]+", "'`$0'"
-  [Object[]] $arr = [char[]] $s
+  $s = $s -replace "[^а-яА-ЯёЁ\0\n\r]+", "'`$0'"
 
-  [regex]$rx = '[а-яА-ЯёЁ]'
-  foreach($i in 0..($arr.Length - 1)) {
-    if($rx.IsMatch($arr[$i])) {
-      $arr[$i] = '#' + [int][char] $arr[$i]
-    }
-    elseif($arr[$i] -eq [char]0) {
-      $arr[$i] = $SQ
-    }
-  }
-  ($res = -join $arr) | Set-Clipboard
+  [regex]$rx = '[а-яА-ЯёЁ\n\r\t]'
+  $res = -join @(foreach($c in [char[]] $s) {
+                   if ($rx.IsMatch($c))   { '#' + [int][char] $c }
+                   elseif($c -eq [char]0) { $SQ }
+                   else                   { $c }
+                 })
+  
+  $res | Set-Clipboard
   return $res
 }
 #########################################
-function DfmToText {
-  $s = Read-Host -Prompt 'Введите текст'
+function DfmToText { param ([string] $s)
+  if(-not $s) { $s = Read-Host -Prompt 'Введите текст' }
+  
   $IsRus = $s[0] -ne "'"
   [string[]] $parts = $s.Split("'").where({$_})
-  foreach($i in 0..($parts.Length - 1)) {
-    if($IsRus) {
-      $parts[$i] = -join $parts[$i].Split('#').where({$_}).foreach({[char][int] $_})
-    }
-    $IsRus = -not $IsRus
-  }
-  ($res = -join $parts) | Set-Clipboard
+  $res = -join @(foreach($p in $parts) {
+                   if($IsRus) { -join $p.Split('#').where({$_}).foreach({[char][int] $_}) }
+                   else       { $p }
+                   $IsRus = -not $IsRus
+                 })
   return $res
 }
 ######################################
