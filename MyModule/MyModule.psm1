@@ -33,11 +33,15 @@ function DfmToText { param ([string] $s)
   return $res
 }
 ######################################
-function FileToHexString { param ($fileName)
-  if (Test-Path $fileName) {
-    $fileData = [System.IO.File]::ReadAllBytes($fileName)
+function FileToHexString { param ([string] $fileName, [switch] $IsLowCase)
+  if ([File]::Exists($fileName)) {
+    $fileData = [File]::ReadAllBytes($fileName)
     if($fileData) {
-      -join $fileData.foreach('ToString', 'X2') | Set-Clipboard
+      $res = [BitConverter]::ToString($fileData).Replace('-', '')
+      if($IsLowCase) {
+        $res = $res.ToLower()
+      }
+      $res | Set-Clipboard
       Write-Host 'Hex string was copied to clipboard'
     }
   }
@@ -81,7 +85,7 @@ function MakeVersion {
     New-Item -ItemType Directory -Force -Path $destPath | Out-Null
     Remove-Item -Path "$destPath\*.*"
     Write-Host "`nMove file to $destPath"
-    [void][File]::Move($tempArchiveFile, $destArchiveFile)
+    [void] [File]::Move($tempArchiveFile, $destArchiveFile)
     Write-Host 'done'
   }  
 }
