@@ -2,38 +2,48 @@
 using namespace System.IO
 
 #########################################
-function TextToDfm { param ([string] $s)
+function ql { $args }
+function IsEmpty([string] $s) { [string]::IsNullOrWhiteSpace($s) }
+function IsNotEmpty([string] $s) { -not [string]::IsNullOrWhiteSpace($s) }
+#########################################
+function TextToDfm([string] $s) {
   $SQ = '#' + [int][char]"'"
-  if(-not $s) { $s = Read-Host -Prompt 'Введите текст' }
+  if(IsEmpty $s) { $s = $input[0] }
+  if(IsEmpty $s) { $s = Read-Host 'Введите текст' }
+  if(IsNotEmpty $s) {
+    $s = $s.Replace("'", [char]0)
+    $s = $s -replace "[^а-яА-ЯёЁ\0\n\r\t]+", "'`$0'"
 
-  $s = $s.Replace("'", [char]0)
-  $s = $s -replace "[^а-яА-ЯёЁ\0\n\r\t]+", "'`$0'"
-
-  [regex]$rx = '[а-яА-ЯёЁ\n\r\t]'
-  $res = -join @(foreach($c in [char[]] $s) {
-                   if ($rx.IsMatch($c))   { '#' + [int][char] $c }
-                   elseif($c -eq [char]0) { $SQ }
-                   else                   { $c }
-                 })
-  
-  $res | Set-Clipboard
-  return $res
+    [regex]$rx = '[а-яА-ЯёЁ\n\r\t]'
+    $res = -join @(foreach($c in [char[]] $s) {
+                     if ($rx.IsMatch($c))   { '#' + [int][char] $c }
+                     elseif($c -eq [char]0) { $SQ }
+                     else                   { $c }
+                   })
+    
+    $res | Set-Clipboard
+  }
+  $res
 }
 #########################################
-function DfmToText { param ([string] $s)
-  if(-not $s) { $s = Read-Host -Prompt 'Введите текст' }
-  
-  $IsRus = $s[0] -ne "'"
-  [string[]] $parts = $s.Split("'").where({$_})
-  $res = -join @(foreach($p in $parts) {
-                   if($IsRus) { -join $p.Split('#').where({$_}).foreach({[char][int] $_}) }
-                   else       { $p }
-                   $IsRus = -not $IsRus
-                 })
-  return $res
+function DfmToText([string] $s) {
+  if(IsEmpty $s) { $s = $input[0] }
+  if(IsEmpty $s) { $s = Read-Host 'Введите текст' }
+  if(IsNotEmpty $s) {
+    $IsNeedConvert = $s[0] -ne "'"
+    [string[]] $parts = $s.Split("'").where({$_})
+    $res = -join @(foreach($p in $parts) {
+                     if($IsNeedConvert) {
+                       -join $p.Split('#').where({$_}).foreach({[char][int] $_})
+                     }
+                     else { $p }
+                     $IsNeedConvert = -not $IsNeedConvert
+                   })
+  }
+  $res
 }
 ######################################
-function FileToHexString { param ([string] $fileName, [switch] $IsLowCase)
+function FileToHexString([string] $fileName, [switch] $IsLowCase) {
   if ([File]::Exists($fileName)) {
     $fileData = [File]::ReadAllBytes($fileName)
     if($fileData) {
@@ -63,9 +73,9 @@ function MakeVersion {
   $destArchiveFile = "$destPath\$arcFileName"
   $tempArchiveFile = "$ENV:TEMP\$arcFileName"
 
-  $mainfiles = 'MajorStudio.exe MajorStudioCore.bpl MajorStudioCx.bpl MajorStudioLib.bpl MfPackX318.bpl'
+  [string[]] $mainfiles = ql MajorStudio.exe MajorStudioCore.bpl MajorStudioCx.bpl MajorStudioLib.bpl MfPackX318.bpl
   $files = [List[string]]::new(10)
-  $files.AddRange($mainfiles.Split())
+  $files.AddRange($mainfiles)
   
   if($dlls) {
     switch ($dlls) {
@@ -75,17 +85,17 @@ function MakeVersion {
       'crm'  {$files.Add('mjs_crm.dll')}
     }
   } else {
-    $files.Add('mjs_farm.dll') #если ничего не указать, то по умолчанию добавляем farm
+    $files.Add('mjs_farm.dll')
   }
 
-  $filesStr = [string] ([string[]] $files).foreach({"""$sourcePath\$_"""})
+  $filesStr = [string] ($files.ToArray()).foreach({"""$sourcePath\$_"""})
   cmd /c "$rarPath a -ep ""$tempArchiveFile"" $filesStr"
 
   if ([File]::Exists($tempArchiveFile)) {
     New-Item -ItemType Directory -Force -Path $destPath | Out-Null
-    Remove-Item -Path "$destPath\*.*"
+    Remove-Item -Path "$destPath\*.*"    
     Write-Host "`nMove file to $destPath"
-    [void] [File]::Move($tempArchiveFile, $destArchiveFile)
+    [void][File]::Move($tempArchiveFile, $destArchiveFile)
     Write-Host 'done'
   }  
 }

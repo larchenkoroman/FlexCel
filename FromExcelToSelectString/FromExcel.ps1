@@ -2,7 +2,7 @@
 using namespace FlexCel.Core
 using namespace FlexCel.XlsAdapter
 
-function SetRowValues { param ([XlsFile] $xl, [int] $row, [Object[]] $fields)
+function SetRowValues([XlsFile] $xl, [int] $row, [Object[]] $fields) {
   foreach($fld in $fields) {
     $value = $xl.GetCellValue($row, $fld.col)
     if     ($fld.type -ne 'date') { $fld.value = $value }
@@ -11,7 +11,7 @@ function SetRowValues { param ([XlsFile] $xl, [int] $row, [Object[]] $fields)
   }
 }
 
-function GetRow { param ([Object[]] $fields, [switch] [bool] $WithAliases)
+function GetRow([Object[]] $fields, [switch] [bool] $WithAliases) {
   $str = 'select '
   $cnt = 1
   foreach($fld in $fields) {

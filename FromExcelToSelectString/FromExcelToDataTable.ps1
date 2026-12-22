@@ -2,7 +2,7 @@
 using namespace FlexCel.Core
 using namespace FlexCel.XlsAdapter
 
-function AddDataRow { param ([int] $row)
+function AddDataRow([int] $row) {
   [System.Data.DataRow] $dr = $dt.NewRow();
   foreach($fld in $fields) {
     $value = $xls.GetCellValue($row, $fld.col)
@@ -31,9 +31,7 @@ foreach ($row in $startRow..$xls.RowCount) {
   AddDataRow $row
 }
 
-$dt.Rows[882]['ID']
-$dt.Rows[882]['Date']
-$dt.Rows[882]['Text']
+[string] ($dt.Rows[882]['ID'], $dt.Rows[882]['Date'], $dt.Rows[882]['Text'])
 
 # $bulk = [SqlBulkCopy]::new($connString, [SqlBulkCopyOptions]::TableLock)
 # $bulk.DestinationTableName = '...'
