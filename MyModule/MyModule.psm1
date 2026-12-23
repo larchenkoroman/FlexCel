@@ -65,9 +65,9 @@ function MakeVersion {
     [Parameter(Position=0, Mandatory=$true)]         [string]   $TaskNumber,
     [Parameter(ValueFromRemainingArguments = $true)] [string[]] $dlls
   )  
-  $rarPath    = '"C:\Program Files\WinRAR\rar.exe"'
-  $sourcePath = 'C:\Team_A\AutoSales\Bin'
-  $destPath   = "\\str-data.aamajor.local\DevFile\TestBuilds\$TaskNumber"
+  $rarPath  = (GetPath).RarQuoted
+  $binPath  = (GetPath).Bin
+  $destPath = "$((GetPath).TestBuilds)\$TaskNumber"
   
   $arcFileName     = "$TaskNumber_{0:dd.MM.yyyy_HH_mm}.rar" -f [DateTime]::Now
   $destArchiveFile = "$destPath\$arcFileName"
@@ -88,7 +88,7 @@ function MakeVersion {
     $files.Add('mjs_farm.dll')
   }
 
-  $filesStr = [string] ($files.ToArray()).foreach({"""$sourcePath\$_"""})
+  $filesStr = [string] ($files.ToArray()).foreach({"""$binPath\$_"""})
   cmd /c "$rarPath a -ep ""$tempArchiveFile"" $filesStr"
 
   if ([File]::Exists($tempArchiveFile)) {
