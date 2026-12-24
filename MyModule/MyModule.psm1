@@ -1,6 +1,6 @@
 ﻿using namespace System.Collections.Generic
 using namespace System.IO
-
+$EL = [Environment]::NewLine
 #########################################
 function ql { $args }
 function IsEmpty([string] $s) { [string]::IsNullOrWhiteSpace($s) }
@@ -12,7 +12,7 @@ function TextToDfm([string] $s) {
   if(IsEmpty $s) { $s = Read-Host 'Введите текст' }
   if(IsNotEmpty $s) {
     $s = $s.Replace("'", [char]0)
-    $s = $s -replace "[^а-яА-ЯёЁ\0\n\r\t]+", "'`$0'"
+    $s = $s -replace '[^а-яА-ЯёЁ\0\n\r\t]+', "'`$0'"
 
     [regex]$rx = '[а-яА-ЯёЁ\n\r\t]'
     $res = -join @(foreach($c in [char[]] $s) {
@@ -62,16 +62,16 @@ function FileToHexString([string] $fileName, [switch] $IsLowCase) {
 ######################################
 function MakeVersion {
   param(
-    [Parameter(Position=0, Mandatory=$true)]         [string]   $TaskNumber,
+    [Parameter(Position = 0, Mandatory = $true)]     [string]   $TaskNumber,
     [Parameter(ValueFromRemainingArguments = $true)] [string[]] $dlls
   )  
   $rarPath  = (GetPath).RarQuoted
   $binPath  = (GetPath).Bin
-  $destPath = "$((GetPath).TestBuilds)\$TaskNumber"
-  
-  $arcFileName     = "$TaskNumber_{0:dd.MM.yyyy_HH_mm}.rar" -f [DateTime]::Now
-  $destArchiveFile = "$destPath\$arcFileName"
-  $tempArchiveFile = "$ENV:TEMP\$arcFileName"
+  $destPath = '{0}\{1}' -f (GetPath).TestBuilds, $TaskNumber
+
+  $arcFileName     = '{0}_{1:dd.MM.yyyy_HH_mm}.rar' -f $TaskNumber, [DateTime]::Now
+  $destArchiveFile = '{0}\{1}'                      -f $destPath, $arcFileName
+  $tempArchiveFile = '{0}\{1}'                      -f $ENV:TEMP, $arcFileName
 
   [string[]] $mainfiles = ql MajorStudio.exe MajorStudioCore.bpl MajorStudioCx.bpl MajorStudioLib.bpl MfPackX318.bpl
   $files = [List[string]]::new(10)
@@ -88,13 +88,13 @@ function MakeVersion {
     $files.Add('mjs_farm.dll')
   }
 
-  $filesStr = [string] ($files.ToArray()).foreach({"""$binPath\$_"""})
-  cmd /c "$rarPath a -ep ""$tempArchiveFile"" $filesStr"
+  $filesStr = [string] ($files.ToArray()).foreach({'"{0}\{1}"' -f $binPath, $_})
+  cmd /c ('{0} a -ep "{1}" {2}' -f $rarPath, $tempArchiveFile, $filesStr)
 
   if ([File]::Exists($tempArchiveFile)) {
     New-Item -ItemType Directory -Force -Path $destPath | Out-Null
-    Remove-Item -Path "$destPath\*.*"    
-    Write-Host "`nMove file to $destPath"
+    Remove-Item -Path "$destPath\*.*"
+    Write-Host $EL, 'Move file to', $destPath
     [void][File]::Move($tempArchiveFile, $destArchiveFile)
     Write-Host 'done'
   }  
