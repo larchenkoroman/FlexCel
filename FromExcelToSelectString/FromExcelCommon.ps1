@@ -33,6 +33,7 @@ function SelectFromExcel([HashTable] $cnf) {
     $xls      = [XlsFile]::new();
     $startRow = $cnf.startRow
     $flds     = $cnf.fields
+    foreach($f in $flds) { $f.value = $null }
   
     $xls.Open($cnf.filename)
     SetRowValues $xls $startRow $flds
