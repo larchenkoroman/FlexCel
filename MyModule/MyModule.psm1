@@ -1,6 +1,6 @@
 ﻿using namespace System.Collections.Generic
 using namespace System.IO
-$EL = [Environment]::NewLine
+Import-Module Base
 #########################################
 function ql { $args }
 function IsEmpty([string] $s) { [string]::IsNullOrWhiteSpace($s) }
@@ -65,7 +65,7 @@ function MakeVersion {
     [Parameter(Position = 0, Mandatory = $true)]     [string]   $TaskNumber,
     [Parameter(ValueFromRemainingArguments = $true)] [string[]] $dlls
   )  
-  $rarPath  = (GetPath).RarQuoted
+  $rar      = (GetPath).Rar
   $binPath  = (GetPath).Bin
   $destPath = '{0}\{1}' -f (GetPath).TestBuilds, $TaskNumber
 
@@ -88,13 +88,12 @@ function MakeVersion {
     $files.Add('mjs_farm.dll')
   }
 
-  $filesStr = [string] ($files.ToArray()).foreach({'"{0}\{1}"' -f $binPath, $_})
-  cmd /c ('{0} a -ep "{1}" {2}' -f $rarPath, $tempArchiveFile, $filesStr)
+  & $rar a -ep $tempArchiveFile ($files.ToArray()).foreach({'"{0}\{1}"' -f $binPath, $_})
 
   if ([File]::Exists($tempArchiveFile)) {
     New-Item -ItemType Directory -Force -Path $destPath | Out-Null
     Remove-Item -Path "$destPath\*.*"
-    Write-Host $EL, 'Move file to', $destPath
+    Write-Host 'Move file to', $destPath
     [void][File]::Move($tempArchiveFile, $destArchiveFile)
     Write-Host 'done'
   }  

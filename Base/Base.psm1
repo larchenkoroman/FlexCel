@@ -10,6 +10,6 @@ function GetPath {
            Base       = 'C:\Team_A\AutoSales'
            Bin        = 'C:\Team_A\AutoSales\Bin'
            TestBuilds = '\\str-data.aamajor.local\DevFile\TestBuilds'
-           RarQuoted  = '"C:\Program Files\WinRAR\rar.exe"'
+           Rar        = 'C:\Program Files\WinRAR\rar.exe'
           }  
 }
